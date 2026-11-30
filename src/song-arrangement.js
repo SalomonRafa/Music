@@ -1,8 +1,8 @@
-import {accompanimentShape} from './accompaniment-shapes.js?v=0.19.0';
-import {studyCandidates} from './chord-presentation.js?v=0.19.0';
-import {extractChartChords} from './chart-parser.js?v=0.19.0';
-import {findVoicings,parseChord} from './chords.js?v=0.19.0';
-import {preferenceKey,selectPrimary,browserPrimary} from './shape-priority.js?v=0.19.0';
+import {accompanimentShape} from './accompaniment-shapes.js?v=0.19.1';
+import {studyCandidates} from './chord-presentation.js?v=0.19.1';
+import {extractChartChords} from './chart-parser.js?v=0.19.1';
+import {findVoicings,parseChord} from './chords.js?v=0.19.1';
+import {preferenceKey,selectPrimary,browserPrimary} from './shape-priority.js?v=0.19.1';
 export const extractSongChords=extractChartChords;
 export function songShapeKey(symbol,steps=0){const chord=parseChord(symbol);return chord?`${steps}:${preferenceKey(chord)}`:null;}
 export function resolveSongShape(symbol,arrangement={},steps=0){const data=findVoicings(symbol),key=songShapeKey(symbol,steps),saved=arrangement.shapes?.[key];const preferred=saved||browserPrimary(data.chord),contextual=preferred&&accompanimentShape(symbol,preferred);if(contextual)data.results.push(contextual);const selected=selectPrimary(data.chord,data.results,preferred);return {data,key,shape:selected?.shape||null,explicit:!!saved&&!!selected&&selected.type==='personal'};}

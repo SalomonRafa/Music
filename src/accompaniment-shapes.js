@@ -1,7 +1,7 @@
-import {parseChord} from './harmony.js?v=0.19.0';
-import {referenceFingering} from './fingering.js?v=0.19.0';
-import {shapeMetrics} from './chord-presentation.js?v=0.19.0';
-import {STRINGS,MAX_FRET} from './instrument.js?v=0.19.0';
+import {parseChord} from './harmony.js?v=0.19.1';
+import {referenceFingering} from './fingering.js?v=0.19.1';
+import {shapeMetrics} from './chord-presentation.js?v=0.19.1';
+import {STRINGS,MAX_FRET} from './instrument.js?v=0.19.1';
 // Contextual voicings do not change the slash-bass constraint of findVoicings.
 // Here G is supplied by the ensemble; F is the lowest note of the cavaquinho.
 const videoDm7G={symbol:'Dm7/G',frets:[3,5,3,5],fingers:[1,3,1,4],barres:[{fret:3,from:0,to:3,finger:1}],source:'Gravação enviada de Voo pro Japão · passagem para Dm7/G, 0:18',evidenceNote:'Leitura audiovisual do trecho: F–C–D–G. A quinta A é omitida. Para corresponder à cifra, o Sol grave deve vir do acompanhamento; o cavaquinho tem F como nota mais grave.'};

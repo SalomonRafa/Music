@@ -1,4 +1,4 @@
-import {songShapeKey} from './song-arrangement.js?v=0.19.0';
+import {songShapeKey} from './song-arrangement.js?v=0.19.1';
 export let migratedSongId=null;
 export async function migrateAindaBem(storage,subtle=globalThis.crypto?.subtle){
  if(!subtle)return null;

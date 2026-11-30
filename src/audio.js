@@ -1,6 +1,6 @@
-import {separatorPage,mountSeparator} from './stem-separator.js?v=0.19.0';
-import {STRINGS} from './instrument.js?v=0.19.0';
-import {estimateTriad} from './chord-listener.js?v=0.19.0';
+import {separatorPage,mountSeparator} from './stem-separator.js?v=0.19.1';
+import {STRINGS} from './instrument.js?v=0.19.1';
+import {estimateTriad} from './chord-listener.js?v=0.19.1';
 // YIN: diferença normalizada, primeira periodicidade consistente e interpolação subamostra.
 export function detectPitch(data, rate) {
  let mean=0;for(const x of data)mean+=x;mean/=data.length;
