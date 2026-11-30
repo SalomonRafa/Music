@@ -1,9 +1,10 @@
-import {migrateAindaBem,addNadaPorMim,correctNadaPorMim,correctNadaPorMimDm,addVooProJapao,appendVooProJapaoTrecho2,appendVooProJapaoRemaining,addVooProJapaoLyrics,applyVooVideoDm7G} from './repertoire-update.js?v=0.19.0';
+import {migrateAindaBem,addNadaPorMim,correctNadaPorMim,correctNadaPorMimDm,addVooProJapao,addMomentosSoweto,appendVooProJapaoTrecho2,appendVooProJapaoRemaining,addVooProJapaoLyrics,applyVooVideoDm7G} from './repertoire-update.js?v=0.19.0';
 await migrateAindaBem(localStorage);
 addNadaPorMim(localStorage);
 correctNadaPorMim(localStorage);
 correctNadaPorMimDm(localStorage);
 addVooProJapao(localStorage);
+addMomentosSoweto(localStorage);
 appendVooProJapaoTrecho2(localStorage);
 appendVooProJapaoRemaining(localStorage);
 addVooProJapaoLyrics(localStorage);

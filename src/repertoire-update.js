@@ -250,3 +250,42 @@ export function applyVooVideoDm7G(storage){
   return changed;
  }catch{return false;}
 }
+
+// Apenas a harmonia (sem letra). Cada compasso separado por "|", um acorde por compasso.
+export const momentosSoweto={
+ id:'momentos-soweto',
+ title:'Momentos — Soweto',
+ text:`{title: Momentos}
+{subtitle: Soweto — harmonia, sem letra}
+{key: G}
+
+{subtitle: Intro}
+[G] | [Bm] | [C7M] | [Bm] | [Am] | [D7/4] |
+
+{subtitle: Verso 1}
+[G] | [Bm] | [C7M] | [Bm] |
+[C7M] | [Bm] | [Am] | [D7/4] |
+
+{subtitle: Verso 2}
+[G] | [D] | [C] | [Bm] |
+[C] | [Bm] | [B7] | [Em] |
+[C7M] | [D7/4] |
+
+{subtitle: Refrão}
+[C7M] | [Bm] | [Am] | [D7/4] |
+[G] | [D] | [Em] | [C7M] |
+[D7/4] |`,
+ arrangement:{shapes:{},transpose:0}
+};
+
+export function addMomentosSoweto(storage){
+ const key='mestre-songbook-v1',marker='mestre-added-momentos-soweto-v1';
+ try{
+  if(storage.getItem(marker))return null;
+  const songs=JSON.parse(storage.getItem(key)||'[]');
+  if(!Array.isArray(songs))return null;
+  if(!songs.some(s=>s?.id===momentosSoweto.id))storage.setItem(key,JSON.stringify([...songs,momentosSoweto]));
+  storage.setItem(marker,'1');
+  return momentosSoweto.id;
+ }catch{return null;}
+}
