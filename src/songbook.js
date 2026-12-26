@@ -53,14 +53,13 @@ export function mountSongbook(){
  repaint=catalog(()=>songs,id=>{
  const sel=$('saved-songs'),old=songs.find(s=>s.id===sel.value);
  if(($('song-source').value!==(old?.text||'')||$('song-title').value!==(old?.title||'')||JSON.stringify(metadata())!==JSON.stringify({artist:old?.artist||'',key:old?.key||'',bpm:old?.bpm||null}))&&!confirm('Descartar a edição ainda não salva?'))return;
- sel.value=id;sel.dispatchEvent(new Event('change'));
+ sel.value=id;if(id)sel.dispatchEvent(new Event('change'));else clearEditor();
  $(id?'reading-title':'editor').scrollIntoView();
  if(!id)$('song-title').focus();
  });
- const select=$('saved-songs'),load=select.onchange;
- select.onchange=e=>{
+ function clearEditor(){
  stop();message('');
- if(select.value)return load(e);
+
  fill();$('song-title').value=$('song-source').value=$('song-file').value='';
  arrangement={shapes:{},transpose:0};$('transpose').value='0';undo=null;
  $('undo-arrangement').disabled=$('restore-song-backup').hidden=true;preview();
