@@ -137,3 +137,24 @@ main:has(#book) :is(.topbar,.footer){display:none}
 #book #song-status:not(:empty){position:static}
 #book #transport:not([hidden]){z-index:2}
 #book #player:has(#transport:not([hidden])) #chart{max-height:max(180px,calc(100dvh - 345px))}
+
+/* Letra e entradas */
+#place{display:flex;gap:10px;align-items:center}
+#place input{flex:1;margin:0}
+#hint,#sync-panel p,#cue-note{font-size:14px;line-height:1.45}
+#book #sync-panel{margin:0}
+#book #sync-title{font-size:14px;padding:9px 2px}
+#track{width:100%}
+#cuebar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;position:sticky;top:0;background:#f5f6f1;z-index:4}
+#cuebar button{border:none;background:#e1ece3;color:#133e34;font-size:14px;border-radius:9px;padding:6px 10px}
+#cuebar #mark{background:#123e34;color:white;flex:1;min-width:100px;opacity:1}
+#clock{font-variant-numeric:tabular-nums;font-size:13px}
+#book .chart .paired{display:flex;flex-wrap:wrap;align-items:flex-end;line-height:1.5;white-space:pre;margin:0 0 .65em}
+#book .lyric-word{display:inline-flex;align-items:flex-end}
+#book .paired .chart-syllable{min-width:0}
+#book .paired .chord-link,#book .paired .chord-spacer{line-height:1.6;min-height:1.6em;font-weight:700;background:none;color:#00634e}
+#book .paired .chord-link{margin-right:.25ch}
+#book .verse-only{white-space:pre-wrap;overflow-wrap:anywhere}
+#book #chart .sounding{background:#ffe393;color:#352d11;box-shadow:0 0 0 2px #ffe393;border-radius:4px}
+#book .sounding+.lyric-text{background:#fff0c6}
+#book #chart:has(.sounding){max-height:42dvh}
