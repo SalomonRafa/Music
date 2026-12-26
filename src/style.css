@@ -158,3 +158,44 @@ main:has(#book) :is(.topbar,.footer){display:none}
 #book #chart .sounding{background:#ffe393;color:#352d11;box-shadow:0 0 0 2px #ffe393;border-radius:4px}
 #book .sounding+.lyric-text{background:#fff0c6}
 #book #chart:has(.sounding){max-height:42dvh}
+
+/* A leitura ocupa a janela e mantém os controles acessíveis. */
+.shell:has(#player:not([hidden])){display:block}
+.shell:has(#player:not([hidden])) .sidebar{display:none}
+main:has(#player:not([hidden])){max-width:none;margin:0;padding:0}
+#book:has(#player:not([hidden])){max-width:1160px;padding:0 20px}
+#book #player:not([hidden]){display:flex;flex-direction:column;height:100vh;height:100dvh;padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+#book #player header{margin:0;gap:8px}
+#book #player header .back-list{margin-right:auto}
+#video-open{font-size:14px;font-weight:600;color:#145744}
+#book #player .songhead{padding:8px 0 4px}
+#book #player .tools{margin:4px 0}
+#book #player .reading-workspace{flex:1;min-height:0;margin:4px 0 0;grid-template-rows:minmax(0,1fr)}
+#book #player #chart{min-height:0;max-height:none;height:100%;font-size:18px;overscroll-behavior:contain;padding:16px 20px}
+#book #player #chart .chart-heading{margin:6px 0;white-space:normal}
+#book #player .chart-line.instrumental{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.2}
+#book #player .instrumental button{padding:0 .2em;margin:0 .1em}
+#book #player .chart-line.verse-only:empty,#book #player .chart-heading:empty{display:none}
+#book #player .chart-line.verse-only:has(+.chart-heading){min-height:0}
+#book #player #chart .chart-line.blank-line{line-height:.5;min-height:.5em}
+#book #player #sync-title{padding:6px 0}
+#book #player #transport{margin-top:6px}
+#book #player #lookup-area:not(:empty),#book #player #preferences,#book #player #sync-panel[open],#book #player #song-diagrams{overflow:auto;max-height:40dvh;flex-shrink:0}
+#book #player #lookup-area:empty{margin:0!important}
+#book #player #lookup-area:not(:empty){min-height:28dvh}
+#book #player #chord-popover{max-height:100%;overflow:auto}
+#book:has(#player:not([hidden])) #song-status:not(:empty){position:fixed;bottom:5px;left:5%;right:5%;pointer-events:none;z-index:6}
+@media(max-width:680px){
+ #book:has(#player:not([hidden])){padding:0 10px}
+ #book #player .reading-workspace{display:block}
+ #book #player #chart{padding:12px;font-size:16px}
+ #book #player #chord-popover{max-height:68dvh}
+ #book #player header button{font-size:14px;padding:0 9px}
+ #book #player #reading-title{font-size:20px}
+ #book #player #video-open{font-size:12px}
+}
+@media(max-height:600px){
+ #book #player:not([hidden]){height:auto;min-height:100dvh}
+ #book #player .reading-workspace{min-height:60dvh}
+ #book #player #chart{height:60dvh}
+}
