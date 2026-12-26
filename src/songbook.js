@@ -1,10 +1,10 @@
-import {keyOf,catalog,fill,metadata,metaFields,shelf} from './roda.js?v=0.21.0';
+import {keyOf,catalog,fill,metadata,metaFields,shelf} from './roda.js?v=0.21.2';
 import {accompanimentShape} from './accompaniment-shapes.js?v=0.19.1';
 import {migratedSongId} from './repertoire-update.js?v=0.19.1';
-import {parseChartLines} from './chart-parser.js?v=0.21.0';
+import {parseChartLines} from './chart-parser.js?v=0.21.2';
 import {escapeHtml as esc,transposeChord,chordCards,parseChord,diagram,findVoicings,handlePrimaryButton} from './chords.js?v=0.19.1';
-import {extractSongChords,resolveSongShape,songShapeKey,proposeArrangement} from './song-arrangement.js?v=0.21.0';
-import {renderChart,videoLink} from './lyrics.js?v=0.21.1';
+import {extractSongChords,resolveSongShape,songShapeKey,proposeArrangement} from './song-arrangement.js?v=0.21.2';
+import {renderChart,videoLink} from './lyrics.js?v=0.21.2';
 export {renderChart};
 import {syncUI,setupCues} from './cues.js?v=0.21.0';
 export function songbookPage(){return `<div id="book">${shelf}
@@ -45,7 +45,7 @@ ${syncUI}<div class="reading-workspace"><div id="chart" class="chart" tabindex="
 <div id="transport" hidden><button id="prev-song" aria-label="Música anterior">‹</button><span id="counter"></span><button id="next-song"></button></div>
 <div id="lookup-area" style="margin-top:20px"></div>
 </section><p id="song-status" role="status"></p></div>`;}
-export function mountSongbook(){
+export function mountSongbook(requestedSong){
  const $=id=>document.getElementById(id),message=s=>{$('song-status').textContent=s;};
  let songs=[];try{const raw=JSON.parse(localStorage.getItem('mestre-songbook-v1'));if(Array.isArray(raw))songs=raw.filter(s=>s&&typeof s.id==='string'&&typeof s.title==='string'&&typeof s.text==='string');}catch{}
  let scroll=null,last=0,pdfUrl=null,disposed=false,activeSymbol=null,activeButton=null,proposal=null,undo=null,arrangement={shapes:{},transpose:0};
@@ -143,8 +143,9 @@ export function mountSongbook(){
  function keyLabel(){
  const n=Number($('transpose').value),key=keyOf({key:metadata().key,arrangement:{transpose:n}});
  $('current-key').textContent=key||(n?(n>0?'+':'')+n+' st':'Tom');
+ const lyricsOnly=!displayedSymbols().length;for(const id of ['up','down','current-key'])$(id).hidden=lyricsOnly;
  $('down').disabled=n<=-12;$('up').disabled=n>=12;
- $('byline').textContent=[metadata().artist,metadata().bpm&&metadata().bpm+' BPM',!key&&'Tom a definir'].filter(Boolean).join(' · ');
+ $('byline').textContent=[metadata().artist,metadata().bpm&&metadata().bpm+' BPM',!displayedSymbols().length?'Letra sem acordes':!key&&'Tom a definir'].filter(Boolean).join(' · ');
  }
  function openSong(id,order){
  if(mode==='shelf')listY=window.scrollY;
@@ -194,6 +195,6 @@ export function mountSongbook(){
  arrangement={shapes:{},transpose:0};$('transpose').value='0';undo=null;
  $('undo-arrangement').disabled=$('restore-song-backup').hidden=true;preview();
  };
- refresh();if(migratedSongId&&songs.some(s=>s.id===migratedSongId)){$('saved-songs').value=migratedSongId;$('saved-songs').onchange({target:$('saved-songs')});message('Ainda bem atualizada nesta biblioteca: introdução proposta em Lá inserida; cifra anterior preservada em cópia de segurança.');}return ()=>{sync.release();menu.remove();nav.classList.remove('menu-open');document.removeEventListener('click',guard,true);window.removeEventListener('beforeunload',unload);disposed=true;cancelAnimationFrame(scroll);document.removeEventListener('keydown',keydown);if(pdfUrl)URL.revokeObjectURL(pdfUrl);};
+ refresh();if(requestedSong&&songs.some(s=>s.id===requestedSong))openSong(requestedSong,[]);else if(migratedSongId&&songs.some(s=>s.id===migratedSongId)){$('saved-songs').value=migratedSongId;$('saved-songs').onchange({target:$('saved-songs')});message('Ainda bem atualizada nesta biblioteca: introdução proposta em Lá inserida; cifra anterior preservada em cópia de segurança.');}return ()=>{sync.release();menu.remove();nav.classList.remove('menu-open');document.removeEventListener('click',guard,true);window.removeEventListener('beforeunload',unload);disposed=true;cancelAnimationFrame(scroll);document.removeEventListener('keydown',keydown);if(pdfUrl)URL.revokeObjectURL(pdfUrl);};
 }
 
