@@ -12,7 +12,7 @@ export function parseChartLines(text){return String(text).replace(/\r\n?/g,'\n')
  const bracket=[...line.matchAll(/\[([^\]]+)\]/g)];if(bracket.length){const segments=[];let pos=0,hasChord=false;for(const m of bracket){if(m.index>pos)segments.push({type:'text',value:line.slice(pos,m.index)});const value=m[1];if(parseChord(value)||looksLikeChord(value)){segments.push({type:'chord',symbol:value,recognized:!!parseChord(value)});hasChord=true;}else segments.push({type:'text',value:m[0]});pos=m.index+m[0].length;}if(pos<line.length)segments.push({type:'text',value:line.slice(pos)});return {kind:'line',chordpro:hasChord,segments};}
  const parts=line.split(/(\s+)/).filter(Boolean).flatMap(p=>/^\s+$/.test(p)?[{type:'text',value:p}]:tokenParts(p));
  const chordLine=parts.some(p=>p.type==='candidate')&&parts.every(p=>p.type==='candidate'||!p.value.trim()||separators.test(p.value)||annotation.test(p.value));
- return {kind:'line',chordpro:false,segments:parts.map(p=>p.type!=='candidate'?p:chordLine||(p.symbol.length>1&&p.symbol!=='Em')?{...p,type:'chord'}:{type:'text',value:p.symbol})};
+ return {kind:'line',chordpro:false,segments:parts.map(p=>p.type!=='candidate'?p:chordLine||(p.symbol.length>1&&!/^(em|la|do|fa|re|mi|si|sol)$/i.test(p.symbol))?{...p,type:'chord'}:{type:'text',value:p.symbol})};
  });}
 export function extractChartChords(text){const seen=new Set();for(const line of parseChartLines(text))for(const s of line.segments)if(s.type==='chord')seen.add(s.symbol);return [...seen];}
 
