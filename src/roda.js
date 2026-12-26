@@ -1,7 +1,7 @@
-import {parseChartLines} from './chart-parser.js?v=0.21.0';
+import {parseChartLines} from './chart-parser.js?v=0.21.2';
 import {names,pc,transposeChord,parseChord} from './harmony.js?v=0.19.1';
 import {diagram,escapeHtml as esc} from './chords.js?v=0.19.1';
-import {resolveSongShape} from './song-arrangement.js?v=0.21.0';
+import {resolveSongShape} from './song-arrangement.js?v=0.21.2';
 
 const keys='C C# Db D Eb D# E F F# Gb G G# Ab A Bb A# B'.split(' ').flatMap(n=>[n,n+'m']);
 const options=keys.map(k=>'<option>'+k+'</option>').join('');
@@ -74,7 +74,7 @@ export function catalog(getSongs,open){
  const row=(s,i)=>{
  const inSet=ids.includes(s.id),artist=s.artist||s.title.split(' — ')[1]||'';
  const title=s.artist?s.title:s.title.split(' — ')[0];
- const detail=[artist,s.bpm&&s.bpm+' BPM',!s.tone&&'Tom a definir'].filter(Boolean).join(' · ');
+ const detail=[artist,s.bpm&&s.bpm+' BPM',!s.seq.length?'Letra sem acordes':!s.tone&&'Tom a definir'].filter(Boolean).join(' · ');
  return `<div class="songrow">
  <button class="songpick" data-open="${s.idx}"><span class="keybadge">${esc(s.tone||'–')}</span>
  <span><b>${i==null?'':(i+1)+'. '}${esc(title)}</b><small>${esc(detail)}</small>
