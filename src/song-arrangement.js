@@ -1,6 +1,6 @@
 import {accompanimentShape} from './accompaniment-shapes.js?v=0.19.1';
 import {studyCandidates} from './chord-presentation.js?v=0.19.1';
-import {extractChartChords} from './chart-parser.js?v=0.21.0';
+import {extractChartChords} from './chart-parser.js?v=0.21.2';
 import {findVoicings,parseChord} from './chords.js?v=0.19.1';
 import {preferenceKey,selectPrimary,browserPrimary} from './shape-priority.js?v=0.19.1';
 export const extractSongChords=extractChartChords;
