@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {renderChart,chartRows} from '../src/lyrics.js';
+import {validTimes,cueAt} from '../src/cues.js';
+test('alinha por coluna, preserva a letra após transpor',()=>{
+ const s='C       G7\nEm cada passo';
+ assert.deepEqual(chartRows(s)[0].segments.map(p=>p.value||p.symbol),['C','Em cada ','G7','passo']);
+ assert.match(renderChart(s,1),/Ab7<\/button><span class="lyric-text">passo/);
+});
+test('sílabas, repetições e texto seguro',()=>{
+ const html=renderChart('[C]ca[C]sa <img>');
+ assert.equal(html.match(/data-cue=/g).length,2);assert.ok(html.includes('&lt;img&gt;'));
+ assert.ok(!renderChart('Em casa').includes('data-cue'));
+});
+test('intro sem letra e linha com tabulação',()=>{
+ assert.equal(chartRows('C G\nF C').length,2);
+ assert.equal(chartRows('D\tA\nUm  som')[0].segments.at(-1).value,'som');
+});
+test('tempo de entrada, pausa e busca para trás',()=>{
+ const a=[0.1,1,4];assert.deepEqual([0,1,2,4,0.5].map(t=>cueAt(a,t)),[-1,1,1,2,0]);
+ for(const x of [[-1],[0,0],[1,0],[null],[1,2,3,4]])assert.deepEqual(validTimes(x,3),[]);
+});
