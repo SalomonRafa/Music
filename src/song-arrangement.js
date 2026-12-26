@@ -1,6 +1,6 @@
 import {accompanimentShape} from './accompaniment-shapes.js?v=0.19.1';
 import {studyCandidates} from './chord-presentation.js?v=0.19.1';
-import {extractChartChords} from './chart-parser.js?v=0.19.1';
+import {extractChartChords} from './chart-parser.js?v=0.21.0';
 import {findVoicings,parseChord} from './chords.js?v=0.19.1';
 import {preferenceKey,selectPrimary,browserPrimary} from './shape-priority.js?v=0.19.1';
 export const extractSongChords=extractChartChords;
@@ -14,3 +14,4 @@ export function proposeArrangement(symbols,style='low'){
  let index=layers.at(-1).reduce((best,p,i,a)=>p.cost<a[best].cost?i:best,0);const chosen=[];for(let i=layers.length-1;i>=0;i--){const node=layers[i][index];chosen.unshift({symbol:rows[i].symbol,shape:node.shape});index=node.previous;}
  return {choices:chosen,issues};
 }
+
