@@ -34,15 +34,36 @@ export function chartRows(text){
  }
  return out;
 }
-export function renderChart(text,steps=0){
+export function videoLink(value){
+ try{
+  const u=new URL(value);
+  if(u.protocol!=='https:'||u.username||u.password||u.port)return '';
+  const id=u.hostname==='youtu.be'?u.pathname.slice(1):
+    ['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)?
+      (u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|live|embed)\/([^/]+)$/)?.[1]):'';
+  if(!id||!/^[-_a-zA-Z0-9]{11}$/.test(id))return '';
+  const t=u.searchParams.get('t');
+  return 'https://www.youtube.com/watch?v='+id+(t&&/^[0-9hms]+$/.test(t)?'&t='+t:'');
+ }catch{return '';}
+}
+export function renderChart(text,steps=0,title=''){
  let n=0;
  function button(p){
   const symbol=transposeChord(p.symbol,steps);
   return `<button type="button" class="chord-link${p.recognized?'':' chord-unresolved'}" data-cue="${n++}" data-lookup="${esc(symbol)}" aria-label="Ver acorde ${esc(symbol)}" aria-pressed="false">${esc(symbol)}${p.recognized?'':' ?'}</button>`;
  }
- return chartRows(text).map(line=>{
+ const rows=chartRows(text);
+ if(title){
+  const first=rows[0];
+  if(first?.kind==='heading'&&first.text&&title.toLowerCase().split(' — ')[0]===first.text.toLowerCase())rows.shift();
+ }
+ return rows.map(line=>{
+  if(line.chordpro&&line.segments.some(isChord)&&line.segments.every(p=>isChord(p)||/^[\s|│┃‖:%·•/()×0-9x-]*$/u.test(p.value))){
+   return '<div class="chart-line instrumental">'+line.segments.map(p=>isChord(p)?button(p):esc(p.value)).join('')+'</div>';
+  }
   if(line.kind==='heading')return '<div class="chart-heading">'+esc(line.text)+'</div>';
   if(!line.chordpro){
+   if(!line.segments.length)return '<div class="chart-line blank-line"></div>';
    const music=line.segments.some(isChord);
    return '<div class="chart-line '+(music?'instrumental':'verse-only')+'">'+(line.segments.map(p=>isChord(p)?button(p):esc(p.value)).join('')||' ')+'</div>';
   }
