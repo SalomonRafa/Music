@@ -20,3 +20,13 @@ test('tempo de entrada, pausa e busca para trás',()=>{
  const a=[0.1,1,4];assert.deepEqual([0,1,2,4,0.5].map(t=>cueAt(a,t)),[-1,1,1,2,0]);
  for(const x of [[-1],[0,0],[1,0],[null],[1,2,3,4]])assert.deepEqual(validTimes(x,3),[]);
 });
+import {videoLink} from '../src/lyrics.js';
+test('compassos com colchetes ficam na mesma linha',()=>{
+ const html=renderChart('[C] | [G7] |');
+ assert.match(html,/instrumental/);assert.doesNotMatch(html,/lyric-word/);
+ assert.equal(html.match(/data-cue=/g).length,2);
+});
+test('links de vídeo são normalizados e limitados ao YouTube',()=>{
+ assert.equal(videoLink('https://youtu.be/abc12345678?t=27&si=teste'),'https://www.youtube.com/watch?v=abc12345678&t=27');
+ for(const invalid of ['javascript:alert(1)','https://youtube.com.example.org/watch?v=abc12345678','https://youtube.com/playlist?list=123'])assert.equal(videoLink(invalid),'');
+});
