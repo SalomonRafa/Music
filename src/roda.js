@@ -29,11 +29,18 @@ export function fill(s={}){
  $('origin').value=keys.includes(s.key)?s.key:'';
  $('bpm').value=s.bpm||'';
 }
-export const shelf=`<section class="card roda">
-<div class="head"><h2>Repertório</h2><button class="primary" id="new-chart">+ Nova cifra</button></div>
-<div class="form-grid"><label>Buscar por título, artista ou acorde<input id="query" type="search" placeholder="Ex. G7"></label>
-<label>Tom em que você toca<select id="filter-key"><option value="">Todos os tons</option><option value="?">A definir</option>${options}</select></label></div>
-<div id="catalog"></div><div id="set"></div></section>`;
+export const shelf=`<section id="shelf">
+ <header><h1>Repertório</h1><button id="new-chart">+ Nova cifra</button></header>
+ <div class="switcher"><button id="all-tab">Músicas <span></span></button><button id="set-tab">Minha roda <span></span></button></div>
+ <div id="all-panel">
+ <div class="searchline"><input id="query" type="search" aria-label="Buscar por música, artista ou acorde" placeholder="Música, artista ou acorde">
+ <select aria-label="Filtrar pelo tom tocado" id="filter-key"><option value="">Tom</option><option value="?">Sem tom</option>${options}</select></div>
+ <div class="set-note" id="recommend"></div><div id="catalog"></div>
+ <p class="footnote">Toque no título para ler a cifra ou em + para montar a roda.</p></div>
+ <div id="set-panel" hidden><button id="start-set">Tocar em sequência</button><div id="set"></div>
+ <button id="more-songs">+ Escolher músicas</button></div>
+ <div role="status" id="queue-feedback"></div>
+ </section>`;
 const queueKey='cavaco-fila-v1';
 function read(key){
  try{const a=JSON.parse(localStorage.getItem(key));return Array.isArray(a)?a:[];}catch{return [];}
@@ -43,42 +50,66 @@ function write(key,value){
  catch{alert('Sem espaço para salvar. Exporte seus dados.');return false;}
 }
 export function catalog(getSongs,open){
- let ids=read(queueKey);
- const render=()=>{
- const list=getSongs().map(s=>({...s,tone:keyOf(s),seq:sequence(s)}));
- const queue=ids.map(id=>list.find(s=>s.id===id)).filter(Boolean);
- const last=queue.at(-1);
- const q=fold($('query').value.trim()),k=$('filter-key').value;
+ let ids=read(queueKey),list=[],queue=[],onSet=false;
+ const tabs=next=>{
+ onSet=next;
+ $('all-panel').hidden=next;$('set-panel').hidden=!next;
+ $('all-tab').setAttribute('aria-pressed',String(!next));
+ $('set-tab').setAttribute('aria-pressed',String(next));
+ $('queue-feedback').textContent='';
+ };
+ $('all-tab').onclick=$('more-songs').onclick=()=>tabs(false);
+ $('set-tab').onclick=()=>tabs(true);
+ $('start-set').onclick=()=>open(queue[0].id,queue);
+ const edge=(a,b)=>esc(a.seq.at(-1)||'?')+' → '+esc(b.seq[0]||'?');
+ function render(){
+ const last=queue.at(-1),q=fold($('query').value.trim()),k=$('filter-key').value;
+ const same=s=>!!last?.tone&&s.tone===last.tone&&!ids.includes(s.id);
  const matches=list.filter(s=>(!k||(s.tone||'?')===(k==='?'?k:keyOf({key:k})))&&
  (fold(s.title+' '+(s.artist||'')).includes(q)||s.seq.some(c=>c&&fold(c)===q)));
- const same=s=>!!last?.tone&&s.tone===last.tone&&!ids.includes(s.id);
- const edge=(a,b)=>esc(a.seq.at(-1)||'?')+' → '+esc(b.seq[0]||'?');
  matches.sort((a,b)=>Number(same(b))-Number(same(a))||a.title.localeCompare(b.title,'pt'));
- $('catalog').innerHTML=matches.map(s=>`<div class="track"><button class="pick" data-open="${list.indexOf(s)}">
- <b>${esc(s.title)}</b> · ${esc(s.tone||'Tom a definir')}
- <small>${esc(s.artist||'')}${s.bpm?' · '+esc(s.bpm)+' BPM':''}</small>
- ${same(s)?'<em>Mesmo tom · '+edge(last,s)+'</em>':''}</button>
- <button class="secondary" data-add="${list.indexOf(s)}" ${ids.includes(s.id)?'disabled':''}>${ids.includes(s.id)?'Na roda':'+ Roda'}</button></div>`).join('')||'<p>Nenhuma cifra encontrada.</p>';
- $('set').innerHTML='<h3>Minha roda</h3><p>'+ (queue.length?'Confira a saída e a entrada na cifra. Mesmo tom não garante uma boa emenda.':'Adicione a primeira música. As próximas no mesmo tom aparecem no topo.')+'</p>'+
- queue.map((s,i)=>`${i?'<div class="linker">'+edge(queue[i-1],s)+' · '+(s.tone&&s.tone===queue[i-1].tone?'Mesmo tom':'Conferir tons')+'</div>':''}
- <div class="track"><button class="pick" data-open="${list.indexOf(s)}">${i+1}. ${esc(s.title)} · ${esc(s.tone||'?')}${s.bpm?' · '+esc(s.bpm)+' BPM':''}</button>
- ${i?'<button class="secondary" data-up="'+i+'" aria-label="Subir música">↑</button>':''}
- <button class="secondary" data-remove="${i}">Tirar</button></div>`).join('');
+ $('all-tab').firstElementChild.textContent=list.length;
+ $('set-tab').firstElementChild.textContent=queue.length;
+ $('recommend').textContent=matches.some(same)?'Em '+last.tone+', como a última da roda':'';
+ const row=(s,i)=>{
+ const inSet=ids.includes(s.id),artist=s.artist||s.title.split(' — ')[1]||'';
+ const title=s.artist?s.title:s.title.split(' — ')[0];
+ const detail=[artist,s.bpm&&s.bpm+' BPM',!s.tone&&'Tom a definir'].filter(Boolean).join(' · ');
+ return `<div class="songrow">
+ <button class="songpick" data-open="${s.idx}"><span class="keybadge">${esc(s.tone||'–')}</span>
+ <span><b>${i==null?'':(i+1)+'. '}${esc(title)}</b><small>${esc(detail)}</small>
+ ${i==null&&same(s)?'<em>Entrada · '+edge(last,s)+'</em>':''}</span></button>
+ ${i==null?`<button class="pushsong" data-add="${s.idx}" aria-label="${inSet?'Retirar da roda':'Adicionar à roda'} · ${esc(title)}" aria-pressed="${inSet}">${inSet?'✓':'+'}</button>`:
+ `${i?'<button data-up="'+i+'" aria-label="Subir na ordem">↑</button>':''}<button data-remove="${i}" aria-label="Tirar da roda">×</button>`}
+ </div>`;
+ };
+ $('catalog').innerHTML=matches.map(s=>row(s)).join('')||(list.length?'<p>Nenhum resultado. <button id="clear-find">Limpar filtros</button></p>':'<h3>Sua primeira cifra</h3><p>Use Nova cifra para colar o texto ou importar um arquivo.</p>');
+ $('start-set').hidden=!queue.length;
+ $('set').innerHTML=queue.map((s,i)=>`${i?'<div class="linker">'+edge(queue[i-1],s)+' · '+(s.tone&&s.tone===queue[i-1].tone?'Mesmo tom':'Conferir tons')+'</div>':''}${row(s,i)}`).join('')||
+ '<h3>Monte a ordem da roda</h3><p>Escolha uma música para começar. Depois, veja as opções no mesmo tom.</p>';
+ }
+ function refresh(){
+ list=getSongs().map((s,idx)=>({...s,idx,tone:keyOf(s),seq:sequence(s)}));
+ queue=ids.map(id=>list.find(s=>s.id===id)).filter(Boolean);
+ render();
+ }
  for(const id of ['catalog','set'])$(id).onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.id==='clear-find'){$('query').value=$('filter-key').value='';render();return;}
  const d=b.dataset,next=queue.map(s=>s.id);
- if(d.open!=null)return open(list[d.open].id);
- if(d.add!=null)next.push(list[d.add].id);
+ if(d.open!=null)return open(list[d.open].id,onSet?queue:[]);
+ if(d.add!=null){
+ const key=list[d.add].id,i=next.indexOf(key);
+ if(i>=0)next.splice(i,1);else next.push(key);
+ }
  if(d.remove!=null)next.splice(+d.remove,1);
  if(d.up!=null){const i=+d.up;[next[i-1],next[i]]=[next[i],next[i-1]];}
- if(write(queueKey,next)){ids=next;render();}
- };
+ if(write(queueKey,next)){ids=next;refresh();$('queue-feedback').textContent=next.length?'Minha roda · '+next.length+(next.length===1?' música':' músicas'):'Roda vazia';}
  };
  $('query').oninput=$('filter-key').onchange=render;
- $('new-chart').onclick=()=>open('');
- render();return render;
+ $('new-chart').onclick=()=>open('',[]);
+ tabs(false);refresh();return refresh;
 }
-
 export function studies(){
  return `<div class="heading"><div class="eyebrow">ESTUDOS</div><h1>Treine uma troca</h1>
  <p>Escolha uma passagem do seu repertório. Comece devagar e escute cada corda.</p></div>
