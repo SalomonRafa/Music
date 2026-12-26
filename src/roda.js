@@ -1,7 +1,7 @@
-import {parseChartLines} from './chart-parser.js?v=0.19.1';
+import {parseChartLines} from './chart-parser.js?v=0.21.0';
 import {names,pc,transposeChord,parseChord} from './harmony.js?v=0.19.1';
 import {diagram,escapeHtml as esc} from './chords.js?v=0.19.1';
-import {resolveSongShape} from './song-arrangement.js?v=0.19.1';
+import {resolveSongShape} from './song-arrangement.js?v=0.21.0';
 
 const keys='C C# Db D Eb D# E F F# Gb G G# Ab A Bb A# B'.split(' ').flatMap(n=>[n,n+'m']);
 const options=keys.map(k=>'<option>'+k+'</option>').join('');
