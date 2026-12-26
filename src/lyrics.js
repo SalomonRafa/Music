@@ -1,4 +1,4 @@
-import {parseChartLines} from './chart-parser.js?v=0.21.0';
+import {parseChartLines} from './chart-parser.js?v=0.21.2';
 import {escapeHtml as esc,transposeChord} from './chords.js?v=0.19.1';
 
 function expandTabs(line){
