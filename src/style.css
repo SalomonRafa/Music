@@ -31,3 +31,21 @@
 .diminished-choice{margin:12px 0}.diminished-choice p{font-size:13px;margin-bottom:8px}.diminished-choice .actions{margin:6px 0}.diminished-choice button{font-size:12px;padding:8px 12px}
 
 .shape-evidence{display:block;font-size:10px;color:#6b7c60;margin:0 0 4px;min-height:15px}
+
+
+.roda{margin-bottom:22px;min-width:0}
+.roda .head,.roda .track{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.roda .head{flex-wrap:wrap;margin-bottom:16px}
+.roda .track{border-bottom:1px solid #d8e4d9;padding:10px 0}
+.roda .pick{text-align:left;padding:8px 0;flex:1;background:none;border:0;color:#153e35;overflow-wrap:anywhere;min-width:0}
+.roda small,.roda em{display:block;margin-top:5px}
+.roda em,.roda .linker{color:#106857;font-style:normal;font-weight:600;font-size:14px}
+.roda .linker{padding-top:12px}
+#catalog{max-height:320px;overflow:auto;margin:18px 0 24px}
+.roda .hands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:22px 0}
+.hands article{background:#f4f7ef;text-align:center;border-radius:16px;padding:16px 5px;line-height:1.75}
+.hands svg{display:block;margin:auto;max-width:100%}
+.roda label{min-width:0;margin-top:10px}
+.roda select{max-width:100%}
+.roda .secondary{padding:10px}
+@media(max-width:600px){.roda .hands{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;font-size:12px}.hands svg{height:auto}.hands h2{font-size:16px}.roda.card{padding:12px}.roda .track{gap:4px}}
