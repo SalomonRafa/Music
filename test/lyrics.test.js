@@ -30,3 +30,13 @@ test('links de vídeo são normalizados e limitados ao YouTube',()=>{
  assert.equal(videoLink('https://youtu.be/abc12345678?t=27&si=teste'),'https://www.youtube.com/watch?v=abc12345678&t=27');
  for(const invalid of ['javascript:alert(1)','https://youtube.com.example.org/watch?v=abc12345678','https://youtube.com/playlist?list=123'])assert.equal(videoLink(invalid),'');
 });
+import {installLyrics} from '../src/seja-mais-voce.js';
+test('a letra entra uma vez, sem apagar edições ou reinserir após exclusão',()=>{
+ const k='mestre-songbook-v1',m=new Map(),store={getItem:x=>m.get(x),setItem:(x,y)=>m.set(x,y)};
+ const id=installLyrics(store),songs=JSON.parse(m.get(k));
+ assert.equal(songs[0].id,id);assert.doesNotMatch(renderChart(songs[0].text),/data-cue=/);
+ assert.equal(songs[0].text.split('\n').filter(Boolean).length,53);
+ songs[0].text='edição';m.set(k,JSON.stringify(songs));installLyrics(store);
+ assert.deepEqual(JSON.parse(m.get(k)),songs);
+ m.set(k,'[]');installLyrics(store);assert.equal(m.get(k),'[]');
+});
